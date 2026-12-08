@@ -36,7 +36,6 @@ function renderConfirmation(reg) {
     ["Divisi 1", reg.divisi1],
     ...(reg.divisi2 ? [["Divisi 2", reg.divisi2]] : []),
     ["Bersedia Dipindah", reg.bersediaDipindah || "-"],
-    ["Status", reg.status || "Pending"],
   ];
 
   confirmationSummary.innerHTML = rows
