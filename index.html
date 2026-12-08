@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pendaftaran Panitia Natal — KMK Gunadarma</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="christmas-lights" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="snowflakes" aria-hidden="true">
+    <span>❄</span><span>❅</span><span>❆</span><span>❄</span><span>❅</span>
+    <span>❆</span><span>❄</span><span>❅</span><span>❆</span><span>❄</span>
+    <span>❅</span><span>❆</span><span>❄</span><span>❅</span><span>❆</span>
+    <span>❄</span><span>❅</span><span>❆</span>
+  </div>
+
+  <div class="christmas-scenery" aria-hidden="true">
+    <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path fill="#0b2e22" d="M0,256 C240,190 420,290 720,235 C1020,180 1230,275 1440,220 L1440,320 L0,320 Z"></path>
+      <path fill="#f8fafc" fill-opacity="0.16" d="M0,282 C260,238 480,305 760,262 C1040,218 1240,295 1440,255 L1440,320 L0,320 Z"></path>
+      <!-- Pohon Natal Kiri -->
+      <polygon points="110,120 55,235 165,235" fill="#14532d" />
+      <polygon points="110,155 45,265 175,265" fill="#166534" />
+      <rect x="100" y="265" width="20" height="30" fill="#78350f" />
+      <circle cx="110" cy="115" r="8" fill="#fbbf24" />
+      <circle cx="95" cy="195" r="5" fill="#ef4444" />
+      <circle cx="130" cy="220" r="5" fill="#fbbf24" />
+      <circle cx="80" cy="245" r="5" fill="#60a5fa" />
+      <!-- Pohon Natal Kanan -->
+      <polygon points="1315,105 1250,235 1380,235" fill="#14532d" />
+      <polygon points="1315,148 1238,270 1392,270" fill="#166534" />
+      <rect x="1304" y="270" width="22" height="32" fill="#78350f" />
+      <circle cx="1315" cy="98" r="9" fill="#fbbf24" />
+      <circle cx="1295" cy="195" r="5" fill="#fbbf24" />
+      <circle cx="1338" cy="215" r="5" fill="#ef4444" />
+      <circle cx="1275" cy="248" r="5" fill="#ef4444" />
+      <circle cx="1352" cy="252" r="5" fill="#60a5fa" />
+    </svg>
+  </div>
+
+  <div class="page-wrapper">
+    <header class="hero">
+      <div class="badge">🎄 UKM Rohani Katolik • Universitas Gunadarma</div>
+      <h1>✨ Pendaftaran Panitia Natal KMK ✨</h1>
+      <p>
+        Mari melayani dan merayakan sukacita Natal bersama! Isi formulir di bawah ini
+        untuk bergabung dalam kepanitiaan Natal KMK Gunadarma.
+      </p>
+    </header>
+
+    <main class="layout-grid">
+      <!-- Form Pendaftaran -->
+      <section class="card form-card">
+        <div class="card-header">
+          <h2>Formulir Pendaftaran</h2>
+          <span class="hint">Semua kolom bertanda * wajib diisi</span>
+        </div>
+
+        <form id="registrationForm" novalidate>
+          <div class="form-group">
+            <label for="nama">Nama Lengkap *</label>
+            <input type="text" id="nama" name="nama" placeholder="Contoh: Christopher Samuel Alexander" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="npm">NPM *</label>
+              <input type="text" id="npm" name="npm" inputmode="numeric" placeholder="Contoh: 10124279" required />
+            </div>
+            <div class="form-group">
+              <label for="kelas">Kelas *</label>
+              <input type="text" id="kelas" name="kelas" placeholder="Contoh: 3KA02" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="angkatan">Angkatan *</label>
+              <input type="number" id="angkatan" name="angkatan" placeholder="Contoh: 2024" min="2018" max="2030" required />
+            </div>
+            <div class="form-group">
+              <label for="jurusan">Jurusan *</label>
+              <input type="text" id="jurusan" name="jurusan" placeholder="Contoh: Sistem Informasi" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="whatsapp">No. WhatsApp *</label>
+            <input type="tel" id="whatsapp" name="whatsapp" placeholder="Contoh: 0812xxxxxxxx" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="divisi1">Pilihan Divisi 1 *</label>
+              <select id="divisi1" name="divisi1" required>
+                <option value="">-- Pilih Divisi Utama --</option>
+                <option value="Acara">Acara</option>
+                <option value="HPDD">HPDD (Humas, Publikasi, Dokumentasi & Desain)</option>
+                <option value="TKP">TKP (Perlengkapan, Logistik & Keamanan)</option>
+                <option value="MDK">MDK (Konsumsi & Dana Usaha)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="divisi2">Pilihan Divisi 2 (Opsional)</label>
+              <select id="divisi2" name="divisi2">
+                <option value="">-- Pilih Cadangan --</option>
+                <option value="Acara">Acara</option>
+                <option value="HPDD">HPDD (Humas, Publikasi, Dokumentasi & Desain)</option>
+                <option value="TKP">TKP (Perlengkapan, Logistik & Keamanan)</option>
+                <option value="MDK">MDK (Konsumsi & Dana Usaha)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="alasan1">Alasan Masuk Divisi 1 *</label>
+              <textarea
+                id="alasan1"
+                name="alasan1"
+                rows="3"
+                placeholder="Kenapa kamu memilih Divisi 1?"
+                required
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="alasan2">Alasan Masuk Divisi 2 (Opsional)</label>
+              <textarea
+                id="alasan2"
+                name="alasan2"
+                rows="3"
+                placeholder="Kenapa kamu memilih Divisi 2?"
+              ></textarea>
+            </div>
+          </div>
+
+          <div id="formFeedback" class="feedback" hidden></div>
+
+          <button type="submit" id="submitBtn" class="btn-primary">Kirim Pendaftaran</button>
+        </form>
+
+        <div id="confirmationBox" class="confirmation-box" hidden>
+          <div class="confirmation-icon">🎄</div>
+          <h3>Pendaftaran Berhasil Dikirim!</h3>
+          <p class="confirmation-subtitle">
+            Terima kasih sudah mendaftar sebagai Panitia Natal KMK Gunadarma. Data kamu sudah tercatat dan akan segera ditinjau oleh pengurus.
+          </p>
+          <div id="confirmationSummary" class="confirmation-summary"></div>
+          <button type="button" id="resetFormBtn" class="btn-secondary confirmation-reset-btn">
+            Daftar Lagi / Reset
+          </button>
+        </div>
+      </section>
+
+      <!-- Informasi Divisi & Statistik Live -->
+      <section class="card info-card">
+        <div class="card-header list-header">
+          <div>
+            <h2>Informasi Divisi & Statistik Live</h2>
+            <p class="subtitle">Data pendaftar diperbarui otomatis secara real-time</p>
+          </div>
+          <span id="totalBadge" class="count-badge">0 pendaftar</span>
+        </div>
+
+        <div class="stats-summary" id="statsSummary">
+          <div class="stat-pill">
+            <span class="stat-label">Acara</span>
+            <strong class="stat-value" id="statAcara">-</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">HPDD</span>
+            <strong class="stat-value" id="statHPDD">-</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">TKP</span>
+            <strong class="stat-value" id="statTKP">-</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">MDK</span>
+            <strong class="stat-value" id="statMDK">-</strong>
+          </div>
+        </div>
+        <p id="statsStatus" class="stats-status" hidden></p>
+
+        <div class="division-list">
+          <article class="division-item">
+            <div class="division-head">
+              <h3>🎭 Acara</h3>
+              <span class="pill">Konsep & Rundown</span>
+            </div>
+            <p>
+              Merancang konsep perayaan, menyusun rundown, mengoordinasikan MC dan pengisi pujian, serta menjaga kelancaran jalannya acara Natal.
+            </p>
+          </article>
+
+          <article class="division-item">
+            <div class="division-head">
+              <h3>📣 HPDD</h3>
+              <span class="pill">Humas, Publikasi, Dokumentasi & Desain</span>
+            </div>
+            <p>
+              Mengurus publikasi media sosial, desain poster & visual acara, komunikasi eksternal/undangan, serta dokumentasi foto dan video.
+            </p>
+          </article>
+
+          <article class="division-item">
+            <div class="division-head">
+              <h3>🛠️ TKP</h3>
+              <span class="pill">Perlengkapan, Logistik & Keamanan</span>
+            </div>
+            <p>
+              Menyiapkan perlengkapan teknis, tata ruang, dekorasi, sound system, serta memastikan keamanan dan ketertiban selama acara berlangsung.
+            </p>
+          </article>
+
+          <article class="division-item">
+            <div class="division-head">
+              <h3>🍱 MDK</h3>
+              <span class="pill">Konsumsi & Dana Usaha</span>
+            </div>
+            <p>
+              Mengatur pengadaan konsumsi panitia dan peserta serta mengelola kegiatan dana usaha (danus) untuk mendukung kebutuhan anggaran Natal.
+            </p>
+          </article>
+        </div>
+
+        <div class="portal-footer">
+          <p class="portal-note">Khusus BPH / Pengurus KMK Gunadarma</p>
+          <a href="/admin" class="btn-portal">🔐 Portal Pengurus</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

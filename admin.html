@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Pengurus — Panitia Natal KMK Gunadarma</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .admin-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-danger {
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 10px;
+      padding: 9px 14px;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: rgba(239, 68, 68, 0.7);
+    }
+
+    .btn-accent {
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 10px;
+      padding: 9px 14px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-accent:hover {
+      background: rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 8px;
+      padding: 7px 12px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-decoration: none;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-wa:hover {
+      background: rgba(16, 185, 129, 0.28);
+    }
+
+    .login-container {
+      max-width: 440px;
+      margin: 24px auto 0;
+    }
+
+    .login-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .login-back-link {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.88rem;
+    }
+
+    .login-back-link a {
+      color: var(--muted);
+      text-decoration: underline;
+    }
+
+    .login-back-link a:hover {
+      color: var(--accent);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: rgba(15, 41, 32, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .stat-card.accent .stat-value { color: #fcd34d; }
+    .stat-card.success .stat-value { color: #6ee7b7; }
+    .stat-card.info .stat-value { color: #93c5fd; }
+
+    .divisi-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding: 12px 16px;
+      background: rgba(15, 41, 32, 0.82);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      align-items: center;
+    }
+
+    .divisi-breakdown-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .divisi-stat-chip {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #071913;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .divisi-stat-chip strong {
+      color: var(--accent);
+      margin-left: 4px;
+    }
+
+    /* Filter Toolbar */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr auto auto;
+      gap: 10px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .filter-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .filter-bar .filter-search {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Registrant Cards */
+    .admin-registrant-list {
+      max-height: none;
+      overflow-y: visible;
+      padding-right: 0;
+      gap: 14px;
+    }
+
+    .admin-card-item {
+      background: #071913;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .admin-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .admin-card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .status-Pending {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .status-Diterima {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .status-Cadangan {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    .status-Ditolak {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .admin-card-actions-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .alasan-box {
+      background: rgba(15, 41, 32, 0.55);
+      border: 1px solid rgba(38, 83, 66, 0.7);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 10px 0 12px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      display: grid;
+      gap: 6px;
+    }
+
+    .alasan-box strong {
+      color: #e2e8f0;
+    }
+
+    .admin-edit-row {
+      display: grid;
+      grid-template-columns: 160px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(38, 83, 66, 0.7);
+    }
+
+    @media (max-width: 700px) {
+      .admin-edit-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .save-status-msg {
+      font-size: 0.78rem;
+      color: #6ee7b7;
+      margin-top: 6px;
+    }
+
+    .save-status-msg.error {
+      color: #fca5a5;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="christmas-lights" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="snowflakes" aria-hidden="true">
+    <span>❄</span><span>❅</span><span>❆</span><span>❄</span><span>❅</span>
+    <span>❆</span><span>❄</span><span>❅</span><span>❆</span><span>❄</span>
+    <span>❅</span><span>❆</span><span>❄</span><span>❅</span><span>❆</span>
+    <span>❄</span><span>❅</span><span>❆</span>
+  </div>
+
+  <div class="christmas-scenery" aria-hidden="true">
+    <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path fill="#0b2e22" d="M0,256 C240,190 420,290 720,235 C1020,180 1230,275 1440,220 L1440,320 L0,320 Z"></path>
+      <path fill="#f8fafc" fill-opacity="0.16" d="M0,282 C260,238 480,305 760,262 C1040,218 1240,295 1440,255 L1440,320 L0,320 Z"></path>
+      <polygon points="110,120 55,235 165,235" fill="#14532d" />
+      <polygon points="110,155 45,265 175,265" fill="#166534" />
+      <rect x="100" y="265" width="20" height="30" fill="#78350f" />
+      <circle cx="110" cy="115" r="8" fill="#fbbf24" />
+      <circle cx="95" cy="195" r="5" fill="#ef4444" />
+      <circle cx="130" cy="220" r="5" fill="#fbbf24" />
+      <circle cx="80" cy="245" r="5" fill="#60a5fa" />
+      <polygon points="1315,105 1250,235 1380,235" fill="#14532d" />
+      <polygon points="1315,148 1238,270 1392,270" fill="#166534" />
+      <rect x="1304" y="270" width="22" height="32" fill="#78350f" />
+      <circle cx="1315" cy="98" r="9" fill="#fbbf24" />
+      <circle cx="1295" cy="195" r="5" fill="#fbbf24" />
+      <circle cx="1338" cy="215" r="5" fill="#ef4444" />
+      <circle cx="1275" cy="248" r="5" fill="#ef4444" />
+      <circle cx="1352" cy="252" r="5" fill="#60a5fa" />
+    </svg>
+  </div>
+
+  <div class="page-wrapper">
+    <header class="hero">
+      <div class="badge">🎄 Portal Pengurus • KMK Gunadarma</div>
+      <h1>✨ Dashboard Admin Kepanitiaan Natal ✨</h1>
+      <p>Kelola data pendaftar, seleksi divisi, catatan pengurus, dan ekspor data CSV.</p>
+    </header>
+
+    <!-- Login View -->
+    <section id="loginView" class="login-container">
+      <div class="card">
+        <div class="card-header">
+          <h2>Masuk Pengurus</h2>
+          <span class="hint">Akses terbatas</span>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label for="adminPin">PIN Admin</label>
+            <input
+              type="password"
+              id="adminPin"
+              name="pin"
+              placeholder="Masukkan PIN Pengurus"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <div id="loginFeedback" class="feedback error" hidden></div>
+
+          <div class="login-actions">
+            <button type="submit" id="loginBtn" class="btn-primary">Masuk ke Dashboard</button>
+          </div>
+        </form>
+
+        <div class="login-back-link">
+          <a href="/">← Kembali ke Form Pendaftaran</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard View -->
+    <main id="dashboardView" hidden>
+      <div class="admin-topbar">
+        <a href="/" class="btn-secondary btn-link">← Kembali ke Form Pendaftaran</a>
+        <div class="admin-topbar-actions">
+          <button type="button" id="logoutBtn" class="btn-danger">Logout</button>
+        </div>
+      </div>
+
+      <!-- Summary Stats -->
+      <section class="stats-grid" aria-label="Ringkasan Statistik">
+        <div class="stat-card">
+          <div class="stat-label">Total Pendaftar</div>
+          <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="stat-card accent">
+          <div class="stat-label">Pending</div>
+          <div class="stat-value" id="statPending">0</div>
+        </div>
+        <div class="stat-card success">
+          <div class="stat-label">Diterima</div>
+          <div class="stat-value" id="statDiterima">0</div>
+        </div>
+        <div class="stat-card info">
+          <div class="stat-label">Cadangan</div>
+          <div class="stat-value" id="statCadangan">0</div>
+        </div>
+      </section>
+
+      <!-- Per-Divisi Breakdown -->
+      <section class="divisi-breakdown" aria-label="Statistik per Divisi">
+        <span class="divisi-breakdown-label">Per Divisi (Pilihan 1):</span>
+        <span class="divisi-stat-chip">Acara <strong id="divAcara">0</strong></span>
+        <span class="divisi-stat-chip">HPDD <strong id="divHPDD">0</strong></span>
+        <span class="divisi-stat-chip">TKP <strong id="divTKP">0</strong></span>
+        <span class="divisi-stat-chip">MDK <strong id="divMDK">0</strong></span>
+      </section>
+
+      <!-- Main List Card -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Daftar Pendaftar</h2>
+          <span class="count-badge" id="filteredCount">0 ditampilkan</span>
+        </div>
+
+        <div class="filter-bar">
+          <input
+            type="search"
+            id="searchInput"
+            class="filter-search"
+            placeholder="Cari nama, NPM, kelas, atau jurusan..."
+          />
+          <select id="filterDivisi" aria-label="Filter Divisi">
+            <option value="">Semua Divisi</option>
+            <option value="Acara">Acara</option>
+            <option value="HPDD">HPDD</option>
+            <option value="TKP">TKP</option>
+            <option value="MDK">MDK</option>
+          </select>
+          <select id="filterStatus" aria-label="Filter Status">
+            <option value="">Semua Status</option>
+            <option value="Pending">Pending</option>
+            <option value="Diterima">Diterima</option>
+            <option value="Cadangan">Cadangan</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
+          <button type="button" id="refreshBtn" class="btn-secondary">Refresh</button>
+          <button type="button" id="exportCsvBtn" class="btn-accent">Export CSV</button>
+        </div>
+
+        <div id="dashboardFeedback" class="feedback" hidden></div>
+
+        <div id="registrantList" class="registrant-list admin-registrant-list">
+          <div class="empty-state">Memuat data pendaftar...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
