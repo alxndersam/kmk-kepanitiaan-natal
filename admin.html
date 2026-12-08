@@ -116,12 +116,18 @@
     /* Stats Grid */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
     }
 
-    @media (max-width: 780px) {
+    @media (max-width: 960px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
       .stats-grid {
         grid-template-columns: repeat(2, 1fr);
       }
@@ -249,28 +255,16 @@
       border: 1px solid transparent;
     }
 
-    .status-Pending {
+    .alokasi-unassigned {
       background: rgba(245, 158, 11, 0.16);
       color: #fcd34d;
       border-color: rgba(245, 158, 11, 0.35);
     }
 
-    .status-Diterima {
+    .alokasi-assigned {
       background: rgba(16, 185, 129, 0.18);
       color: #6ee7b7;
       border-color: rgba(16, 185, 129, 0.4);
-    }
-
-    .status-Cadangan {
-      background: rgba(59, 130, 246, 0.18);
-      color: #93c5fd;
-      border-color: rgba(59, 130, 246, 0.4);
-    }
-
-    .status-Ditolak {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.4);
     }
 
     .admin-card-actions-top {
@@ -298,7 +292,7 @@
 
     .admin-edit-row {
       display: grid;
-      grid-template-columns: 160px 1fr auto;
+      grid-template-columns: 200px 1fr auto;
       gap: 10px;
       align-items: center;
       padding-top: 10px;
@@ -425,33 +419,32 @@
         </div>
       </div>
 
-      <!-- Summary Stats -->
-      <section class="stats-grid" aria-label="Ringkasan Statistik">
+      <!-- Summary Stats (BPH Division Allocation) -->
+      <section class="stats-grid" aria-label="Ringkasan Alokasi Divisi BPH">
         <div class="stat-card">
           <div class="stat-label">Total Pendaftar</div>
           <div class="stat-value" id="statTotal">0</div>
         </div>
         <div class="stat-card accent">
-          <div class="stat-label">Pending</div>
-          <div class="stat-value" id="statPending">0</div>
+          <div class="stat-label">Belum Dialokasikan</div>
+          <div class="stat-value" id="statBelum">0</div>
         </div>
         <div class="stat-card success">
-          <div class="stat-label">Diterima</div>
-          <div class="stat-value" id="statDiterima">0</div>
+          <div class="stat-label">Acara</div>
+          <div class="stat-value" id="statFinalAcara">0</div>
         </div>
-        <div class="stat-card info">
-          <div class="stat-label">Cadangan</div>
-          <div class="stat-value" id="statCadangan">0</div>
+        <div class="stat-card success">
+          <div class="stat-label">HPDD</div>
+          <div class="stat-value" id="statFinalHPDD">0</div>
         </div>
-      </section>
-
-      <!-- Per-Divisi Breakdown -->
-      <section class="divisi-breakdown" aria-label="Statistik per Divisi">
-        <span class="divisi-breakdown-label">Per Divisi (Pilihan 1):</span>
-        <span class="divisi-stat-chip">Acara <strong id="divAcara">0</strong></span>
-        <span class="divisi-stat-chip">HPDD <strong id="divHPDD">0</strong></span>
-        <span class="divisi-stat-chip">TKP <strong id="divTKP">0</strong></span>
-        <span class="divisi-stat-chip">MDK <strong id="divMDK">0</strong></span>
+        <div class="stat-card success">
+          <div class="stat-label">TKP</div>
+          <div class="stat-value" id="statFinalTKP">0</div>
+        </div>
+        <div class="stat-card success">
+          <div class="stat-label">MDK</div>
+          <div class="stat-value" id="statFinalMDK">0</div>
+        </div>
       </section>
 
       <!-- Main List Card -->
@@ -468,19 +461,20 @@
             class="filter-search"
             placeholder="Cari nama, NPM, kelas, atau jurusan..."
           />
-          <select id="filterDivisi" aria-label="Filter Divisi">
-            <option value="">Semua Divisi</option>
+          <select id="filterDivisi" aria-label="Filter Pilihan Divisi">
+            <option value="">Semua Pilihan Divisi</option>
             <option value="Acara">Acara</option>
             <option value="HPDD">HPDD</option>
             <option value="TKP">TKP</option>
             <option value="MDK">MDK</option>
           </select>
-          <select id="filterStatus" aria-label="Filter Status">
-            <option value="">Semua Status</option>
-            <option value="Pending">Pending</option>
-            <option value="Diterima">Diterima</option>
-            <option value="Cadangan">Cadangan</option>
-            <option value="Ditolak">Ditolak</option>
+          <select id="filterDivisiFinal" aria-label="Filter Alokasi Divisi">
+            <option value="">Semua Alokasi Divisi</option>
+            <option value="UNASSIGNED">Belum Dialokasikan</option>
+            <option value="Acara">Acara</option>
+            <option value="HPDD">HPDD</option>
+            <option value="TKP">TKP</option>
+            <option value="MDK">MDK</option>
           </select>
           <button type="button" id="refreshBtn" class="btn-secondary">Refresh</button>
           <button type="button" id="exportCsvBtn" class="btn-accent">Export CSV</button>

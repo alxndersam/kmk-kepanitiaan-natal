@@ -126,6 +126,7 @@ function readJsonBody(req, maxBytes = 1024 * 1024) {
 function computeStats(registrants) {
   const byDivisi = { Acara: 0, HPDD: 0, TKP: 0, MDK: 0 };
   const byStatus = { Pending: 0, Diterima: 0, Cadangan: 0, Ditolak: 0 };
+  const byFinalDivisi = { Belum: 0, Acara: 0, HPDD: 0, TKP: 0, MDK: 0 };
 
   for (const item of registrants) {
     if (Object.hasOwn(byDivisi, item.divisi1)) {
@@ -133,12 +134,18 @@ function computeStats(registrants) {
     }
     const status = Object.hasOwn(byStatus, item.status) ? item.status : "Pending";
     byStatus[status] += 1;
+    if (DIVISIONS.includes(item.divisiFinal)) {
+      byFinalDivisi[item.divisiFinal] += 1;
+    } else {
+      byFinalDivisi.Belum += 1;
+    }
   }
 
   return {
     total: registrants.length,
     byDivisi,
-    byStatus
+    byStatus,
+    byFinalDivisi
   };
 }
 
@@ -221,6 +228,7 @@ function isAdminAuthorized(req) {
 
 function filterRegistrants(registrants, searchParams) {
   const divisi = (searchParams.get("divisi") ?? "").trim();
+  const divisiFinal = (searchParams.get("divisiFinal") ?? "").trim();
   const status = (searchParams.get("status") ?? "").trim();
   const q = (searchParams.get("q") ?? "").trim().toLowerCase();
 
@@ -228,6 +236,14 @@ function filterRegistrants(registrants, searchParams) {
     .filter((item) => {
       if (divisi && divisi !== "all") {
         if (item.divisi1 !== divisi && item.divisi2 !== divisi) return false;
+      }
+      if (divisiFinal && divisiFinal !== "all") {
+        const currentFinal = item.divisiFinal || "";
+        if (divisiFinal === "UNASSIGNED") {
+          if (currentFinal !== "") return false;
+        } else if (currentFinal !== divisiFinal) {
+          return false;
+        }
       }
       if (status && status !== "all") {
         if (item.status !== status) return false;
@@ -265,6 +281,7 @@ function buildCsv(registrants) {
     "Divisi 2",
     "Alasan 2",
     "Bersedia Dipindah",
+    "Alokasi Divisi",
     "Status",
     "Catatan",
     "Dibuat",
@@ -286,6 +303,7 @@ function buildCsv(registrants) {
         r.divisi2 || "",
         r.alasan2 || "",
         r.bersediaDipindah || "-",
+        r.divisiFinal || "Belum Dialokasikan",
         r.status,
         r.catatan || "",
         r.createdAt,
@@ -356,6 +374,7 @@ const server = http.createServer(async (req, res) => {
       const registration = {
         id: crypto.randomUUID(),
         ...result.data,
+        divisiFinal: "",
         status: "Pending",
         catatan: "",
         createdAt: now,
@@ -426,6 +445,7 @@ const server = http.createServer(async (req, res) => {
           const body = await readJsonBody(req);
           const current = registrants[index];
           let nextStatus = current.status;
+          let nextDivisiFinal = current.divisiFinal ?? "";
           let nextCatatan = current.catatan ?? "";
 
           if (body.status !== undefined) {
@@ -440,6 +460,18 @@ const server = http.createServer(async (req, res) => {
             nextStatus = status;
           }
 
+          if (body.divisiFinal !== undefined) {
+            const divisiFinal = String(body.divisiFinal ?? "").trim();
+            if (divisiFinal !== "" && !DIVISIONS.includes(divisiFinal)) {
+              sendJson(res, 400, {
+                ok: false,
+                error: "Alokasi divisi harus salah satu dari: Acara, HPDD, TKP, MDK, atau kosong."
+              });
+              return;
+            }
+            nextDivisiFinal = divisiFinal;
+          }
+
           if (body.catatan !== undefined) {
             nextCatatan = String(body.catatan ?? "").trim();
           }
@@ -447,6 +479,7 @@ const server = http.createServer(async (req, res) => {
           const updated = {
             ...current,
             status: nextStatus,
+            divisiFinal: nextDivisiFinal,
             catatan: nextCatatan,
             updatedAt: new Date().toISOString()
           };

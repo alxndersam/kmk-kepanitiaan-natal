@@ -10,7 +10,7 @@ const loginFeedback = document.getElementById("loginFeedback");
 const logoutBtn = document.getElementById("logoutBtn");
 const searchInput = document.getElementById("searchInput");
 const filterDivisi = document.getElementById("filterDivisi");
-const filterStatus = document.getElementById("filterStatus");
+const filterDivisiFinal = document.getElementById("filterDivisiFinal");
 const refreshBtn = document.getElementById("refreshBtn");
 const exportCsvBtn = document.getElementById("exportCsvBtn");
 const dashboardFeedback = document.getElementById("dashboardFeedback");
@@ -18,13 +18,11 @@ const registrantList = document.getElementById("registrantList");
 const filteredCount = document.getElementById("filteredCount");
 
 const statTotal = document.getElementById("statTotal");
-const statPending = document.getElementById("statPending");
-const statDiterima = document.getElementById("statDiterima");
-const statCadangan = document.getElementById("statCadangan");
-const divAcara = document.getElementById("divAcara");
-const divHPDD = document.getElementById("divHPDD");
-const divTKP = document.getElementById("divTKP");
-const divMDK = document.getElementById("divMDK");
+const statBelum = document.getElementById("statBelum");
+const statFinalAcara = document.getElementById("statFinalAcara");
+const statFinalHPDD = document.getElementById("statFinalHPDD");
+const statFinalTKP = document.getElementById("statFinalTKP");
+const statFinalMDK = document.getElementById("statFinalMDK");
 
 let searchTimer = null;
 
@@ -129,18 +127,14 @@ async function apiFetch(url, options = {}) {
 }
 
 function renderStats(stats = {}, items = []) {
-  const byStatus = stats.byStatus || {};
-  const byDivisi = stats.byDivisi || {};
+  const byFinal = stats.byFinalDivisi || {};
 
   statTotal.textContent = stats.total ?? items.length ?? 0;
-  statPending.textContent = byStatus.Pending ?? 0;
-  statDiterima.textContent = byStatus.Diterima ?? 0;
-  statCadangan.textContent = byStatus.Cadangan ?? 0;
-
-  divAcara.textContent = byDivisi.Acara ?? 0;
-  divHPDD.textContent = byDivisi.HPDD ?? 0;
-  divTKP.textContent = byDivisi.TKP ?? 0;
-  divMDK.textContent = byDivisi.MDK ?? 0;
+  statBelum.textContent = byFinal.Belum ?? 0;
+  statFinalAcara.textContent = byFinal.Acara ?? 0;
+  statFinalHPDD.textContent = byFinal.HPDD ?? 0;
+  statFinalTKP.textContent = byFinal.TKP ?? 0;
+  statFinalMDK.textContent = byFinal.MDK ?? 0;
 }
 
 function renderRegistrants(items) {
@@ -152,12 +146,25 @@ function renderRegistrants(items) {
     return;
   }
 
-  const statuses = ["Pending", "Diterima", "Cadangan", "Ditolak"];
+  const finalDivisions = [
+    { value: "", label: "Belum Dialokasikan" },
+    { value: "Acara", label: "Acara" },
+    { value: "HPDD", label: "HPDD" },
+    { value: "TKP", label: "TKP" },
+    { value: "MDK", label: "MDK" },
+  ];
 
   registrantList.innerHTML = items
     .map((item) => {
       const id = escapeHtml(item.id);
-      const status = statuses.includes(item.status) ? item.status : "Pending";
+      const divisiFinal = ["Acara", "HPDD", "TKP", "MDK"].includes(item.divisiFinal)
+        ? item.divisiFinal
+        : "";
+      const alokasiBadgeClass = divisiFinal ? "alokasi-assigned" : "alokasi-unassigned";
+      const alokasiBadgeText = divisiFinal
+        ? `Alokasi BPH: ${divisiFinal}`
+        : "Alokasi BPH: Belum Dialokasikan";
+
       const waNumber = normalizeWhatsApp(item.whatsapp);
       const waHref = waNumber ? `https://wa.me/${waNumber}` : "#";
       const waText = waNumber
@@ -180,10 +187,10 @@ function renderRegistrants(items) {
         ? `<div><strong>Alasan Divisi 2:</strong> ${escapeHtml(item.alasan2)}</div>`
         : "";
 
-      const statusOptions = statuses
+      const divisiFinalOptions = finalDivisions
         .map(
-          (s) =>
-            `<option value="${s}" ${s === status ? "selected" : ""}>${s}</option>`
+          (opt) =>
+            `<option value="${opt.value}" ${opt.value === divisiFinal ? "selected" : ""}>${opt.label}</option>`
         )
         .join("");
 
@@ -192,7 +199,7 @@ function renderRegistrants(items) {
           <div class="admin-card-header">
             <div class="admin-card-title">
               <span class="registrant-name">${escapeHtml(item.nama)}</span>
-              <span class="status-badge status-${status}">${status}</span>
+              <span class="status-badge ${alokasiBadgeClass}">${escapeHtml(alokasiBadgeText)}</span>
             </div>
             <div class="admin-card-actions-top">
               ${waText}
@@ -223,8 +230,8 @@ function renderRegistrants(items) {
           </div>
 
           <div class="admin-edit-row">
-            <select class="card-status-select" aria-label="Ubah status ${escapeHtml(item.nama)}">
-              ${statusOptions}
+            <select class="card-divisi-final-select" aria-label="Alokasi Divisi BPH untuk ${escapeHtml(item.nama)}">
+              ${divisiFinalOptions}
             </select>
             <input
               type="text"
@@ -249,11 +256,11 @@ async function loadRegistrations() {
   const params = new URLSearchParams();
   const q = searchInput.value.trim();
   const divisi = filterDivisi.value;
-  const status = filterStatus.value;
+  const divisiFinal = filterDivisiFinal.value;
 
   if (q) params.set("q", q);
   if (divisi) params.set("divisi", divisi);
-  if (status) params.set("status", status);
+  if (divisiFinal) params.set("divisiFinal", divisiFinal);
 
   const queryString = params.toString();
   const url = `/api/admin/registrations${queryString ? `?${queryString}` : ""}`;
@@ -320,11 +327,11 @@ async function handleLogin(event) {
 
 async function handleSaveCard(cardEl, saveBtn) {
   const id = cardEl.dataset.id;
-  const statusSelect = cardEl.querySelector(".card-status-select");
+  const divisiFinalSelect = cardEl.querySelector(".card-divisi-final-select");
   const catatanInput = cardEl.querySelector(".card-catatan-input");
   const msgEl = cardEl.querySelector(".save-status-msg");
 
-  const status = statusSelect.value;
+  const divisiFinal = divisiFinalSelect.value;
   const catatan = catatanInput.value.trim();
 
   saveBtn.disabled = true;
@@ -336,7 +343,7 @@ async function handleSaveCard(cardEl, saveBtn) {
     const res = await apiFetch(`/api/admin/registrations/${encodeURIComponent(id)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status, catatan }),
+      body: JSON.stringify({ divisiFinal, catatan }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.ok) {
@@ -418,7 +425,7 @@ searchInput.addEventListener("input", () => {
 });
 
 filterDivisi.addEventListener("change", loadRegistrations);
-filterStatus.addEventListener("change", loadRegistrations);
+filterDivisiFinal.addEventListener("change", loadRegistrations);
 refreshBtn.addEventListener("click", loadRegistrations);
 exportCsvBtn.addEventListener("click", handleExportCsv);
 
