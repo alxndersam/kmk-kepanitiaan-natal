@@ -157,6 +157,7 @@ function validateRegistration(body) {
   const divisi2 = String(body.divisi2 ?? "").trim();
   const alasan1 = String(body.alasan1 ?? "").trim();
   const alasan2 = String(body.alasan2 ?? "").trim();
+  const bersediaDipindah = String(body.bersediaDipindah ?? "").trim();
 
   if (!nama) return { error: "Nama lengkap wajib diisi." };
   if (!/^\d{8,12}$/.test(npm)) {
@@ -182,6 +183,9 @@ function validateRegistration(body) {
     }
   }
   if (!alasan1) return { error: "Alasan masuk Divisi 1 wajib diisi." };
+  if (bersediaDipindah !== "Ya" && bersediaDipindah !== "Tidak") {
+    return { error: 'Pilihan kesediaan dipindah divisi harus "Ya" atau "Tidak".' };
+  }
 
   return {
     data: {
@@ -194,7 +198,8 @@ function validateRegistration(body) {
       divisi1,
       divisi2,
       alasan1,
-      alasan2
+      alasan2,
+      bersediaDipindah
     }
   };
 }
@@ -259,6 +264,7 @@ function buildCsv(registrants) {
     "Alasan 1",
     "Divisi 2",
     "Alasan 2",
+    "Bersedia Dipindah",
     "Status",
     "Catatan",
     "Dibuat",
@@ -279,6 +285,7 @@ function buildCsv(registrants) {
         r.alasan1,
         r.divisi2 || "",
         r.alasan2 || "",
+        r.bersediaDipindah || "-",
         r.status,
         r.catatan || "",
         r.createdAt,

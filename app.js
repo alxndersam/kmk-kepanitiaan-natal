@@ -5,13 +5,6 @@ const confirmationBox = document.getElementById("confirmationBox");
 const confirmationSummary = document.getElementById("confirmationSummary");
 const resetFormBtn = document.getElementById("resetFormBtn");
 
-const totalBadgeEl = document.getElementById("totalBadge");
-const statAcaraEl = document.getElementById("statAcara");
-const statHPDDEl = document.getElementById("statHPDD");
-const statTKPEl = document.getElementById("statTKP");
-const statMDKEl = document.getElementById("statMDK");
-const statsStatusEl = document.getElementById("statsStatus");
-
 function showFeedback(message, type) {
   feedbackEl.textContent = message;
   feedbackEl.className = `feedback ${type}`;
@@ -33,28 +26,6 @@ function normalizePhoneDigits(raw) {
   return raw.replace(/[\s\-()+]/g, "");
 }
 
-async function fetchStats() {
-  try {
-    const res = await fetch("/api/stats", { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    if (!data.ok) throw new Error("Invalid stats response");
-
-    const total = Number(data.total ?? 0);
-    const byDivisi = data.byDivisi || {};
-
-    totalBadgeEl.textContent = `${total} pendaftar`;
-    statAcaraEl.textContent = byDivisi.Acara ?? 0;
-    statHPDDEl.textContent = byDivisi.HPDD ?? 0;
-    statTKPEl.textContent = byDivisi.TKP ?? 0;
-    statMDKEl.textContent = byDivisi.MDK ?? 0;
-    statsStatusEl.hidden = true;
-  } catch {
-    statsStatusEl.textContent = "Statistik live belum dapat dimuat saat ini.";
-    statsStatusEl.hidden = false;
-  }
-}
-
 function renderConfirmation(reg) {
   const rows = [
     ["Nama", reg.nama],
@@ -64,6 +35,7 @@ function renderConfirmation(reg) {
     ["No. WhatsApp", reg.whatsapp],
     ["Divisi 1", reg.divisi1],
     ...(reg.divisi2 ? [["Divisi 2", reg.divisi2]] : []),
+    ["Bersedia Dipindah", reg.bersediaDipindah || "-"],
     ["Status", reg.status || "Pending"],
   ];
 
@@ -97,6 +69,7 @@ form.addEventListener("submit", async (event) => {
     divisi2: form.divisi2.value,
     alasan1: form.alasan1.value.trim(),
     alasan2: form.alasan2.value.trim(),
+    bersediaDipindah: form.bersediaDipindah.value,
   };
 
   if (
@@ -107,9 +80,15 @@ form.addEventListener("submit", async (event) => {
     !payload.jurusan ||
     !payload.whatsapp ||
     !payload.divisi1 ||
-    !payload.alasan1
+    !payload.alasan1 ||
+    !payload.bersediaDipindah
   ) {
     showFeedback("Mohon lengkapi semua kolom wajib bertanda * dulu ya.", "error");
+    return;
+  }
+
+  if (payload.bersediaDipindah !== "Ya" && payload.bersediaDipindah !== "Tidak") {
+    showFeedback("Pilihan kesediaan ditempatkan di divisi lain tidak valid.", "error");
     return;
   }
 
@@ -172,7 +151,6 @@ form.addEventListener("submit", async (event) => {
     }
 
     renderConfirmation(data.registration || payload);
-    fetchStats();
   } catch {
     showFeedback("Tidak dapat terhubung ke server. Pastikan server sedang berjalan.", "error");
   } finally {
@@ -188,5 +166,3 @@ resetFormBtn.addEventListener("click", () => {
   form.hidden = false;
   form.nama.focus();
 });
-
-fetchStats();

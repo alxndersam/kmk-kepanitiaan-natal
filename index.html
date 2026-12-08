@@ -141,6 +141,15 @@
             </div>
           </div>
 
+          <div class="form-group">
+            <label for="bersediaDipindah">Bersedia ditempatkan di divisi lain jika dibutuhkan? *</label>
+            <select id="bersediaDipindah" name="bersediaDipindah" required>
+              <option value="">-- Pilih Jawaban --</option>
+              <option value="Ya">Ya, bersedia</option>
+              <option value="Tidak">Tidak, tetap di pilihan</option>
+            </select>
+          </div>
+
           <div id="formFeedback" class="feedback" hidden></div>
 
           <button type="submit" id="submitBtn" class="btn-primary">Kirim Pendaftaran</button>
@@ -159,35 +168,14 @@
         </div>
       </section>
 
-      <!-- Informasi Divisi & Statistik Live -->
+      <!-- Informasi Divisi -->
       <section class="card info-card">
         <div class="card-header list-header">
           <div>
-            <h2>Informasi Divisi & Statistik Live</h2>
-            <p class="subtitle">Data pendaftar diperbarui otomatis secara real-time</p>
-          </div>
-          <span id="totalBadge" class="count-badge">0 pendaftar</span>
-        </div>
-
-        <div class="stats-summary" id="statsSummary">
-          <div class="stat-pill">
-            <span class="stat-label">Acara</span>
-            <strong class="stat-value" id="statAcara">-</strong>
-          </div>
-          <div class="stat-pill">
-            <span class="stat-label">HPDD</span>
-            <strong class="stat-value" id="statHPDD">-</strong>
-          </div>
-          <div class="stat-pill">
-            <span class="stat-label">TKP</span>
-            <strong class="stat-value" id="statTKP">-</strong>
-          </div>
-          <div class="stat-pill">
-            <span class="stat-label">MDK</span>
-            <strong class="stat-value" id="statMDK">-</strong>
+            <h2>Informasi Divisi</h2>
+            <p class="subtitle">Kenali peran tiap divisi sebelum memilih</p>
           </div>
         </div>
-        <p id="statsStatus" class="stats-status" hidden></p>
 
         <div class="division-list">
           <article class="division-item">

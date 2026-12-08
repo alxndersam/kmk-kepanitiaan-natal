@@ -168,6 +168,14 @@ function renderRegistrants(items) {
         ? `<span class="pill secondary">Pilihan 2: ${escapeHtml(item.divisi2)}</span>`
         : "";
 
+      const bersedia =
+        item.bersediaDipindah === "Ya" || item.bersediaDipindah === "Tidak"
+          ? item.bersediaDipindah
+          : "-";
+      const bersediaClass =
+        bersedia === "Ya" ? "relocate-yes" : "relocate-no";
+      const bersediaPill = `<span class="pill ${bersediaClass}">Bersedia dipindah: ${escapeHtml(bersedia)}</span>`;
+
       const alasan2Html = item.alasan2
         ? `<div><strong>Alasan Divisi 2:</strong> ${escapeHtml(item.alasan2)}</div>`
         : "";
@@ -206,6 +214,7 @@ function renderRegistrants(items) {
           <div class="divisi-pills">
             <span class="pill">Pilihan 1: ${escapeHtml(item.divisi1)}</span>
             ${divisi2Pill}
+            ${bersediaPill}
           </div>
 
           <div class="alasan-box">
