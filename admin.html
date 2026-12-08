@@ -216,6 +216,46 @@
     }
 
     /* Registrant Cards */
+    .page-wrapper {
+      max-width: 1320px;
+    }
+
+    .split-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 979px) {
+      .split-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .split-col {
+      background: rgba(7, 25, 19, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .split-col-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .split-col-header h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
     .admin-registrant-list {
       max-height: none;
       overflow-y: visible;
@@ -482,8 +522,26 @@
 
         <div id="dashboardFeedback" class="feedback" hidden></div>
 
-        <div id="registrantList" class="registrant-list admin-registrant-list">
-          <div class="empty-state">Memuat data pendaftar...</div>
+        <div id="splitColumns" class="split-columns">
+          <section class="split-col" aria-label="Belum Dialokasikan">
+            <div class="split-col-header">
+              <h3>Belum Dialokasikan</h3>
+              <span class="count-badge" id="unassignedCount">0 menunggu</span>
+            </div>
+            <div id="unassignedList" class="registrant-list admin-registrant-list">
+              <div class="empty-state">Memuat data pendaftar...</div>
+            </div>
+          </section>
+
+          <section class="split-col" aria-label="Sudah Dialokasikan">
+            <div class="split-col-header">
+              <h3>Sudah Dialokasikan</h3>
+              <span class="count-badge" id="assignedCount">0 dialokasikan</span>
+            </div>
+            <div id="assignedList" class="registrant-list admin-registrant-list">
+              <div class="empty-state">Memuat data pendaftar...</div>
+            </div>
+          </section>
         </div>
       </section>
     </main>

@@ -14,7 +14,11 @@ const filterDivisiFinal = document.getElementById("filterDivisiFinal");
 const refreshBtn = document.getElementById("refreshBtn");
 const exportCsvBtn = document.getElementById("exportCsvBtn");
 const dashboardFeedback = document.getElementById("dashboardFeedback");
-const registrantList = document.getElementById("registrantList");
+const splitColumns = document.getElementById("splitColumns");
+const unassignedList = document.getElementById("unassignedList");
+const assignedList = document.getElementById("assignedList");
+const unassignedCount = document.getElementById("unassignedCount");
+const assignedCount = document.getElementById("assignedCount");
 const filteredCount = document.getElementById("filteredCount");
 
 const statTotal = document.getElementById("statTotal");
@@ -137,118 +141,121 @@ function renderStats(stats = {}, items = []) {
   statFinalMDK.textContent = byFinal.MDK ?? 0;
 }
 
+const FINAL_DIVISIONS = [
+  { value: "", label: "Belum Dialokasikan" },
+  { value: "Acara", label: "Acara" },
+  { value: "HPDD", label: "HPDD" },
+  { value: "TKP", label: "TKP" },
+  { value: "MDK", label: "MDK" },
+];
+
+function renderRegistrantCard(item) {
+  const id = escapeHtml(item.id);
+  const divisiFinal = ["Acara", "HPDD", "TKP", "MDK"].includes(item.divisiFinal)
+    ? item.divisiFinal
+    : "";
+  const alokasiBadgeClass = divisiFinal ? "alokasi-assigned" : "alokasi-unassigned";
+  const alokasiBadgeText = divisiFinal
+    ? `Alokasi BPH: ${divisiFinal}`
+    : "Alokasi BPH: Belum Dialokasikan";
+
+  const waNumber = normalizeWhatsApp(item.whatsapp);
+  const waHref = waNumber ? `https://wa.me/${waNumber}` : "#";
+  const waText = waNumber
+    ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn-wa">💬 Chat WA</a>`
+    : "";
+
+  const divisi2Pill = item.divisi2
+    ? `<span class="pill secondary">Pilihan 2: ${escapeHtml(item.divisi2)}</span>`
+    : "";
+
+  const bersedia =
+    item.bersediaDipindah === "Ya" || item.bersediaDipindah === "Tidak"
+      ? item.bersediaDipindah
+      : "-";
+  const bersediaClass = bersedia === "Ya" ? "relocate-yes" : "relocate-no";
+  const bersediaPill = `<span class="pill ${bersediaClass}">Bersedia dipindah: ${escapeHtml(bersedia)}</span>`;
+
+  const alasan2Html = item.alasan2
+    ? `<div><strong>Alasan Divisi 2:</strong> ${escapeHtml(item.alasan2)}</div>`
+    : "";
+
+  const divisiFinalOptions = FINAL_DIVISIONS.map(
+    (opt) =>
+      `<option value="${opt.value}" ${opt.value === divisiFinal ? "selected" : ""}>${opt.label}</option>`
+  ).join("");
+
+  return `
+    <article class="admin-card-item" data-id="${id}">
+      <div class="admin-card-header">
+        <div class="admin-card-title">
+          <span class="registrant-name">${escapeHtml(item.nama)}</span>
+          <span class="status-badge ${alokasiBadgeClass}">${escapeHtml(alokasiBadgeText)}</span>
+        </div>
+        <div class="admin-card-actions-top">
+          ${waText}
+          <button type="button" class="btn-delete" data-action="delete" data-id="${id}" data-nama="${escapeHtml(item.nama)}">
+            Hapus
+          </button>
+        </div>
+      </div>
+
+      <div class="registrant-meta">
+        NPM: <strong>${escapeHtml(item.npm)}</strong> •
+        Kelas: ${escapeHtml(item.kelas)} •
+        Angkatan: ${escapeHtml(item.angkatan)} •
+        Jurusan: ${escapeHtml(item.jurusan)} •
+        WA: ${escapeHtml(item.whatsapp)} •
+        Daftar: ${escapeHtml(formatDate(item.createdAt))}
+      </div>
+
+      <div class="divisi-pills">
+        <span class="pill">Pilihan 1: ${escapeHtml(item.divisi1)}</span>
+        ${divisi2Pill}
+        ${bersediaPill}
+      </div>
+
+      <div class="alasan-box">
+        <div><strong>Alasan Divisi 1:</strong> ${escapeHtml(item.alasan1)}</div>
+        ${alasan2Html}
+      </div>
+
+      <div class="admin-edit-row">
+        <select class="card-divisi-final-select" aria-label="Alokasi Divisi BPH untuk ${escapeHtml(item.nama)}">
+          ${divisiFinalOptions}
+        </select>
+        <input
+          type="text"
+          class="card-catatan-input"
+          placeholder="Catatan pengurus (opsional)..."
+          value="${escapeHtml(item.catatan || "")}"
+          aria-label="Catatan pengurus untuk ${escapeHtml(item.nama)}"
+        />
+        <button type="button" class="btn-secondary" data-action="save" data-id="${id}">
+          Simpan
+        </button>
+      </div>
+      <div class="save-status-msg" hidden></div>
+    </article>
+  `;
+}
+
 function renderRegistrants(items) {
   filteredCount.textContent = `${items.length} ditampilkan`;
 
-  if (!items.length) {
-    registrantList.innerHTML =
-      '<div class="empty-state">Tidak ada pendaftar yang cocok dengan filter saat ini.</div>';
-    return;
-  }
+  const unassignedItems = items.filter((item) => !item.divisiFinal);
+  const assignedItems = items.filter((item) => Boolean(item.divisiFinal));
 
-  const finalDivisions = [
-    { value: "", label: "Belum Dialokasikan" },
-    { value: "Acara", label: "Acara" },
-    { value: "HPDD", label: "HPDD" },
-    { value: "TKP", label: "TKP" },
-    { value: "MDK", label: "MDK" },
-  ];
+  unassignedCount.textContent = `${unassignedItems.length} menunggu`;
+  assignedCount.textContent = `${assignedItems.length} dialokasikan`;
 
-  registrantList.innerHTML = items
-    .map((item) => {
-      const id = escapeHtml(item.id);
-      const divisiFinal = ["Acara", "HPDD", "TKP", "MDK"].includes(item.divisiFinal)
-        ? item.divisiFinal
-        : "";
-      const alokasiBadgeClass = divisiFinal ? "alokasi-assigned" : "alokasi-unassigned";
-      const alokasiBadgeText = divisiFinal
-        ? `Alokasi BPH: ${divisiFinal}`
-        : "Alokasi BPH: Belum Dialokasikan";
+  unassignedList.innerHTML = unassignedItems.length
+    ? unassignedItems.map(renderRegistrantCard).join("")
+    : '<div class="empty-state">Tidak ada pendaftar yang menunggu alokasi.</div>';
 
-      const waNumber = normalizeWhatsApp(item.whatsapp);
-      const waHref = waNumber ? `https://wa.me/${waNumber}` : "#";
-      const waText = waNumber
-        ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn-wa">💬 Chat WA</a>`
-        : "";
-
-      const divisi2Pill = item.divisi2
-        ? `<span class="pill secondary">Pilihan 2: ${escapeHtml(item.divisi2)}</span>`
-        : "";
-
-      const bersedia =
-        item.bersediaDipindah === "Ya" || item.bersediaDipindah === "Tidak"
-          ? item.bersediaDipindah
-          : "-";
-      const bersediaClass =
-        bersedia === "Ya" ? "relocate-yes" : "relocate-no";
-      const bersediaPill = `<span class="pill ${bersediaClass}">Bersedia dipindah: ${escapeHtml(bersedia)}</span>`;
-
-      const alasan2Html = item.alasan2
-        ? `<div><strong>Alasan Divisi 2:</strong> ${escapeHtml(item.alasan2)}</div>`
-        : "";
-
-      const divisiFinalOptions = finalDivisions
-        .map(
-          (opt) =>
-            `<option value="${opt.value}" ${opt.value === divisiFinal ? "selected" : ""}>${opt.label}</option>`
-        )
-        .join("");
-
-      return `
-        <article class="admin-card-item" data-id="${id}">
-          <div class="admin-card-header">
-            <div class="admin-card-title">
-              <span class="registrant-name">${escapeHtml(item.nama)}</span>
-              <span class="status-badge ${alokasiBadgeClass}">${escapeHtml(alokasiBadgeText)}</span>
-            </div>
-            <div class="admin-card-actions-top">
-              ${waText}
-              <button type="button" class="btn-delete" data-action="delete" data-id="${id}" data-nama="${escapeHtml(item.nama)}">
-                Hapus
-              </button>
-            </div>
-          </div>
-
-          <div class="registrant-meta">
-            NPM: <strong>${escapeHtml(item.npm)}</strong> •
-            Kelas: ${escapeHtml(item.kelas)} •
-            Angkatan: ${escapeHtml(item.angkatan)} •
-            Jurusan: ${escapeHtml(item.jurusan)} •
-            WA: ${escapeHtml(item.whatsapp)} •
-            Daftar: ${escapeHtml(formatDate(item.createdAt))}
-          </div>
-
-          <div class="divisi-pills">
-            <span class="pill">Pilihan 1: ${escapeHtml(item.divisi1)}</span>
-            ${divisi2Pill}
-            ${bersediaPill}
-          </div>
-
-          <div class="alasan-box">
-            <div><strong>Alasan Divisi 1:</strong> ${escapeHtml(item.alasan1)}</div>
-            ${alasan2Html}
-          </div>
-
-          <div class="admin-edit-row">
-            <select class="card-divisi-final-select" aria-label="Alokasi Divisi BPH untuk ${escapeHtml(item.nama)}">
-              ${divisiFinalOptions}
-            </select>
-            <input
-              type="text"
-              class="card-catatan-input"
-              placeholder="Catatan pengurus (opsional)..."
-              value="${escapeHtml(item.catatan || "")}"
-              aria-label="Catatan pengurus untuk ${escapeHtml(item.nama)}"
-            />
-            <button type="button" class="btn-secondary" data-action="save" data-id="${id}">
-              Simpan
-            </button>
-          </div>
-          <div class="save-status-msg" hidden></div>
-        </article>
-      `;
-    })
-    .join("");
+  assignedList.innerHTML = assignedItems.length
+    ? assignedItems.map(renderRegistrantCard).join("")
+    : '<div class="empty-state">Belum ada pendaftar yang dialokasikan.</div>';
 }
 
 async function loadRegistrations() {
@@ -429,7 +436,7 @@ filterDivisiFinal.addEventListener("change", loadRegistrations);
 refreshBtn.addEventListener("click", loadRegistrations);
 exportCsvBtn.addEventListener("click", handleExportCsv);
 
-registrantList.addEventListener("click", (event) => {
+splitColumns.addEventListener("click", (event) => {
   const btn = event.target.closest("button[data-action]");
   if (!btn) return;
   const action = btn.dataset.action;
